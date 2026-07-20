@@ -149,6 +149,14 @@ You can also use the local helper after installing Python dependencies:
 .\.venv\Scripts\python.exe -m scripts.query_hive
 ```
 
+Generate the combined closing-price chart:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.chart_prices
+```
+
+Generated images are stored under `artifacts/charts/` and remain local.
+
 ## Local development
 
 Create a virtual environment and install the shared dependencies:
@@ -185,6 +193,7 @@ $env:ALPHAVANTAGE_API_KEY = "your_real_key_here"
 │   └── Dockerfile            # Airflow image
 ├── docs/                     # Guides, runbooks, and learning material
 ├── hadoop/config/            # Hadoop and Hive configuration
+├── hive/                     # Hive image with the PostgreSQL JDBC driver
 ├── market_pipeline/          # Reusable extraction, HDFS, Hive, and warehouse code
 ├── scripts/                  # Query, chart, and Windows startup helpers
 ├── tests/                    # Unit tests

@@ -165,6 +165,12 @@ Build the chart:
 .\.venv\Scripts\python.exe -m scripts.chart_prices
 ```
 
+The generated chart is saved to:
+
+```text
+artifacts/charts/all_symbols_close.png
+```
+
 ## 6. Stop Everything
 
 Stop containers but keep data:
