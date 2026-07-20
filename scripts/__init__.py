@@ -1,0 +1,1 @@
+"""Manual command entry points."""

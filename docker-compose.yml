@@ -1,0 +1,101 @@
+services:
+  # Hadoop storage layer. Market Parquet files live in HDFS, not PostgreSQL.
+  namenode:
+    image: apache/hadoop:3.5.0
+    container_name: quant_namenode
+    hostname: namenode
+    command: >
+      bash -c "
+        if [ ! -d /hadoop/dfs/name/current ]; then
+          hdfs namenode -format -force -nonInteractive;
+        fi;
+        hdfs namenode
+      "
+    ports:
+      - "9870:9870"
+      - "8020:8020"
+    volumes:
+      - hadoop_namenode:/hadoop/dfs/name
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+
+  datanode:
+    image: apache/hadoop:3.5.0
+    container_name: quant_datanode
+    hostname: datanode
+    command: bash -c "hdfs datanode"
+    depends_on:
+      namenode:
+        condition: service_started
+    volumes:
+      - hadoop_datanode:/hadoop/dfs/data
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+
+  # Metadata database only. This does not store market prices.
+  hive-metastore-db:
+    image: postgres:16
+    container_name: quant_hive_metastore_db
+    environment:
+      POSTGRES_USER: hive
+      POSTGRES_PASSWORD: hive
+      POSTGRES_DB: metastore
+    volumes:
+      - hive_metastore_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hive -d metastore"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  hive-metastore:
+    image: apache/hive:4.2.0
+    container_name: quant_hive_metastore
+    hostname: hive-metastore
+    environment:
+      SERVICE_NAME: metastore
+      DB_DRIVER: postgres
+      HIVE_CUSTOM_CONF_DIR: /hive_custom_conf
+      SERVICE_OPTS: >-
+        -Djavax.jdo.option.ConnectionDriverName=org.postgresql.Driver
+        -Djavax.jdo.option.ConnectionURL=jdbc:postgresql://hive-metastore-db:5432/metastore
+        -Djavax.jdo.option.ConnectionUserName=hive
+        -Djavax.jdo.option.ConnectionPassword=hive
+    ports:
+      - "9083:9083"
+    depends_on:
+      hive-metastore-db:
+        condition: service_healthy
+      namenode:
+        condition: service_started
+      datanode:
+        condition: service_started
+    volumes:
+      - ./hadoop/config:/hive_custom_conf:ro
+
+  # SQL endpoint for querying Hive tables from Beeline or Python.
+  hiveserver2:
+    image: apache/hive:4.2.0
+    container_name: quant_hiveserver2
+    hostname: hiveserver2
+    environment:
+      SERVICE_NAME: hiveserver2
+      HIVE_CUSTOM_CONF_DIR: /hive_custom_conf
+      IS_RESUME: "true"
+      SERVICE_OPTS: >-
+        -Dhive.metastore.uris=thrift://hive-metastore:9083
+    ports:
+      - "10000:10000"
+      - "10002:10002"
+    depends_on:
+      hive-metastore:
+        condition: service_started
+    volumes:
+      - ./hadoop/config:/hive_custom_conf:ro
+
+volumes:
+  hadoop_namenode:
+  hadoop_datanode:
+  hive_metastore_db:

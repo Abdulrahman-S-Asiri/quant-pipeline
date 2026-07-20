@@ -1,0 +1,33 @@
+# Secret — never commit the API key
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Database files (SQLite)
+# ملاحظة: *.db ما يمسك ملفات -shm و -wal لأن لها لاحقة بعد .db،
+# فلازم نضيفهم صراحة.
+*.db
+*.db-shm
+*.db-wal
+
+# Generated charts
+*.png
+
+# Local warehouse files
+data/
+*.parquet
+
+# Temporary local guides
+TEMP_*.md
+
+# Local agent and editor metadata
+.agents/
+.codex/
+.openai/
+CLAUDE.md
+AGENTS.local.md

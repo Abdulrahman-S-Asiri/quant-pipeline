@@ -1,0 +1,6 @@
+matplotlib==3.10.9
+pandas==2.1.4
+pyarrow==16.1.0
+PyHive==0.7.0
+requests==2.34.2
+thrift==0.20.0
