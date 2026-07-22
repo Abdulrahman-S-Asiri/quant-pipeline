@@ -14,7 +14,7 @@ from market_pipeline import extract, hive_client, warehouse
 from market_pipeline.extract import PRICE_COLUMNS, normalize_daily_prices
 from market_pipeline.hdfs_client import MARKET_HDFS_ROOT, WebHdfsClient, upload_market_warehouse
 from market_pipeline.symbols_dataset import SYMBOL_COLUMNS, get_symbols_dataframe
-from scripts import chart_prices
+from scripts import chart_prices, query_hive
 
 
 class MarketTransformTests(unittest.TestCase):
@@ -313,6 +313,34 @@ class ChartTests(unittest.TestCase):
     def tearDown(self):
         chart_prices.plt.close("all")
 
+    def test_build_chart_uses_default_artifacts_directory_and_creates_parents(self):
+        prices = pd.DataFrame(
+            [
+                {"symbol": "IBM", "price_date": "2026-01-02", "close": 10.5},
+            ]
+        )
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            original_cwd = Path.cwd()
+            try:
+                os.chdir(temp_dir)
+                with (
+                    patch.object(chart_prices, "TICKERS", ["IBM"]),
+                    patch.object(chart_prices, "load_prices", return_value=prices),
+                    patch.object(chart_prices.plt, "show"),
+                ):
+                    chart_prices.build_chart()
+            finally:
+                os.chdir(original_cwd)
+
+            output_file = Path(temp_dir) / chart_prices.DEFAULT_CHART_OUTPUT
+            self.assertEqual(
+                chart_prices.DEFAULT_CHART_OUTPUT.parent,
+                Path("artifacts/charts"),
+            )
+            self.assertTrue(output_file.parent.is_dir())
+            self.assertTrue(output_file.is_file())
+
     def test_build_chart_writes_a_chart_with_a_headless_backend(self):
         prices = pd.DataFrame(
             [
@@ -339,6 +367,40 @@ class ChartTests(unittest.TestCase):
         with patch.object(chart_prices, "load_prices", return_value=empty_prices):
             with self.assertRaisesRegex(RuntimeError, "has no rows"):
                 chart_prices.build_chart(output_file="unused.png")
+
+
+class QueryHiveTests(unittest.TestCase):
+    def test_fetch_recent_prices_combines_metadata_and_sorts_in_python(self):
+        cursor = Mock()
+        cursor.fetchone.return_value = ("Tesla, Inc.",)
+        cursor.fetchall.return_value = [
+            ("2026-01-02", 10.5),
+            ("2026-01-04", 12.0),
+            ("2026-01-03", 11.0),
+        ]
+        connection = Mock()
+        connection.cursor.return_value = cursor
+
+        with patch.object(query_hive, "get_hive_connection", return_value=connection):
+            rows = query_hive.fetch_recent_prices(symbol="TSLA", limit=2)
+
+        self.assertEqual(
+            rows,
+            [
+                ("2026-01-04", "Tesla, Inc.", 12.0),
+                ("2026-01-03", "Tesla, Inc.", 11.0),
+            ],
+        )
+        self.assertEqual(cursor.execute.call_count, 2)
+        self.assertNotIn(
+            "JOIN",
+            " ".join(call.args[0] for call in cursor.execute.call_args_list),
+        )
+        connection.close.assert_called_once_with()
+
+    def test_fetch_recent_prices_rejects_non_positive_limit(self):
+        with self.assertRaisesRegex(ValueError, "greater than zero"):
+            query_hive.fetch_recent_prices(limit=0)
 
 
 if __name__ == "__main__":

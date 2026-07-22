@@ -21,6 +21,7 @@ airflow/              Airflow image and workflow definitions
   dags/               Airflow workflow definitions
 hadoop/               Hadoop and Hive container configuration
   config/             Hadoop and Hive configuration files
+hive/                 Hive image extension for PostgreSQL metastore support
 scripts/              Manual PowerShell helpers and Windows stack launcher
 docs/                 Learning guides and runbooks
 tests/                Unit tests for important Python logic
@@ -80,6 +81,8 @@ Run them from the project root:
 .\.venv\Scripts\python.exe -m scripts.chart_prices
 ```
 
+The chart is saved to `artifacts/charts/all_symbols_close.png` by default.
+
 To start the stack with the Windows helper:
 
 ```powershell
@@ -119,6 +122,11 @@ mapred-site.xml
 Most learning work does not start here. Open these only when you need to
 understand HDFS or Hive container configuration.
 
+## `hive/`
+
+`hive/Dockerfile` extends the official Hive image with the pinned PostgreSQL
+JDBC driver required by the Hive Metastore.
+
 ## `docs/`
 
 ```text
@@ -152,6 +160,7 @@ Windows stack runner -> scripts/start-stack.bat
 Airflow workflow     -> airflow/dags/
 Airflow image        -> airflow/Dockerfile
 Hadoop/Hive config   -> hadoop/config/
+Hive image extension -> hive/Dockerfile
 Learning notes       -> docs/
 Tests                -> tests/
 ```

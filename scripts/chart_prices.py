@@ -1,8 +1,12 @@
+from pathlib import Path
+
 import pandas as pd
 import matplotlib.pyplot as plt
 
 from market_pipeline.hive_client import get_hive_connection
 from market_pipeline.symbols_config import TICKERS
+
+DEFAULT_CHART_OUTPUT = Path("artifacts/charts/all_symbols_close.png")
 
 
 def load_prices():
@@ -21,7 +25,7 @@ def load_prices():
     return pd.DataFrame(rows, columns=["symbol", "price_date", "close"])
 
 
-def build_chart(output_file="all_symbols_close.png"):
+def build_chart(output_file=DEFAULT_CHART_OUTPUT):
     df = load_prices()
     if df.empty:
         raise RuntimeError("Hive table market.prices has no rows.")
@@ -45,8 +49,11 @@ def build_chart(output_file="all_symbols_close.png"):
     for ax in axes[len(TICKERS):]:
         ax.axis("off")
 
+    output_path = Path(output_file)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
     plt.tight_layout()
-    plt.savefig(output_file)
+    plt.savefig(output_path)
     plt.show()
 
 

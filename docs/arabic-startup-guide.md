@@ -186,6 +186,14 @@ fetch_transform_write_parquet
    .\.venv\Scripts\python.exe -m scripts.query_hive
    ```
 
+6. اختياريًا، أنشئ الرسم الموحّد للأسعار:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m scripts.chart_prices
+   ```
+
+   تُحفظ الصور المولّدة داخل `artifacts/charts/` بدل جذر المشروع.
+
 ## الإيقاف وإعادة التشغيل
 
 ### إيقاف عادي مع الاحتفاظ بالبيانات

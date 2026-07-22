@@ -1,4 +1,17 @@
 services:
+  # Named-volume mount roots are created as root. Fix ownership before Hadoop
+  # starts, while keeping the long-running Hadoop daemons non-root.
+  hadoop-storage-init:
+    image: apache/hadoop:3.5.0
+    user: root
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - chown -R 1001:100 /hadoop/dfs/name /hadoop/dfs/data
+    volumes:
+      - hadoop_namenode:/hadoop/dfs/name
+      - hadoop_datanode:/hadoop/dfs/data
+
   # Hadoop storage layer. Market Parquet files live in HDFS, not PostgreSQL.
   namenode:
     image: apache/hadoop:3.5.0
@@ -19,6 +32,9 @@ services:
       - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
       - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
       - ./hadoop/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+    depends_on:
+      hadoop-storage-init:
+        condition: service_completed_successfully
 
   datanode:
     image: apache/hadoop:3.5.0
@@ -26,6 +42,8 @@ services:
     hostname: datanode
     command: bash -c "hdfs datanode"
     depends_on:
+      hadoop-storage-init:
+        condition: service_completed_successfully
       namenode:
         condition: service_started
     volumes:
@@ -51,7 +69,9 @@ services:
       retries: 5
 
   hive-metastore:
-    image: apache/hive:4.2.0
+    build:
+      context: ./hive
+    image: quant-pipeline-hive-metastore:4.2.0-postgresql-42.7.8
     container_name: quant_hive_metastore
     hostname: hive-metastore
     environment:

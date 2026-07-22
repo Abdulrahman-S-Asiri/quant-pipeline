@@ -6,20 +6,38 @@ def fetch_recent_prices(symbol="TSLA", limit=10):
     if symbol not in TICKERS:
         raise ValueError(f"Unknown symbol: {symbol}")
 
+    limit = int(limit)
+    if limit <= 0:
+        raise ValueError("limit must be greater than zero")
+
     conn = get_hive_connection()
     cur = conn.cursor()
     try:
         cur.execute(
             f"""
-            SELECT p.price_date, s.company_name, p.close
-            FROM market.prices p
-            JOIN market.symbols s ON p.symbol = s.symbol
-            WHERE p.symbol = '{symbol}'
-            ORDER BY p.price_date DESC
-            LIMIT {int(limit)}
+            SELECT company_name
+            FROM market.symbols
+            WHERE symbol = '{symbol}'
+            LIMIT 1
             """
         )
-        return cur.fetchall()
+        company_row = cur.fetchone()
+        if company_row is None:
+            raise RuntimeError(f"Missing Hive symbol metadata for: {symbol}")
+
+        cur.execute(
+            f"""
+            SELECT price_date, close
+            FROM market.prices
+            WHERE symbol = '{symbol}'
+            """
+        )
+        price_rows = sorted(cur.fetchall(), key=lambda row: row[0], reverse=True)
+        company_name = company_row[0]
+        return [
+            (price_date, company_name, close)
+            for price_date, close in price_rows[:limit]
+        ]
     finally:
         conn.close()
 
