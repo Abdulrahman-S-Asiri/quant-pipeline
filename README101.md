@@ -1,5 +1,7 @@
 # Quant Pipeline 101 — The Full Project Guide
 
+> النسخة العربية من هذا الدليل: [README101.ar.md](README101.ar.md)
+
 This guide explains the whole project from the very beginning to where it stands today. It assumes you know some Python and some SQL, but nothing about Hadoop, Hive, or Airflow.
 
 Read it top to bottom once. After that, use it as a map.

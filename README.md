@@ -398,6 +398,7 @@ Create the local environment with Python 3.11 or 3.12. The fixed PyArrow package
 | Guide | Use it for |
 | --- | --- |
 | [Full project guide](README101.md) | Understand the whole project from the start, file by file |
+| [الدليل الكامل بالعربية](README101.ar.md) | Same full guide, in Arabic |
 | [Changelog](CHANGELOG.md) | See what changed in each version |
 | [Hadoop, Hive, and Airflow](docs/hadoop-hive-airflow.md) | Learn the job of each main tool |
 | [Runbook](docs/hadoop-hive-airflow-runbook.md) | Start, check, stop, reset, and fix the stack |
