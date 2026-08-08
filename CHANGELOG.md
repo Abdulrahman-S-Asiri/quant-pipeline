@@ -13,8 +13,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - `README101.md` — a full project guide that explains the project from the start to its current state: the purpose, each tool and why it was chosen, a file-by-file walkthrough of the pipeline code, a configuration reference, contribution guidelines, and a glossary.
+- `README101.ar.md` — the Arabic version of the full project guide, kept section-for-section identical to the English one, using explicit HTML anchors because Arabic headings do not generate them automatically.
+- `explain_full.md` — a standalone guide that explains the project from zero for a reader who knows Python and SQL but no Hadoop, Hive, or Airflow: an architecture diagram, the data shape at every stage, a function-by-function walkthrough of all source files, an infrastructure and configuration reference, the reasoning behind each design decision, an honest status of what works and what does not, and a glossary.
+- `explain_full.ar.md` — the Arabic version of the above, mirroring its sections, tables, and examples.
 - `CHANGELOG.md` — this file.
 - `.gitignore` entries for editor and IDE folders (`.vscode/`, `.idea/`, `*.swp`), OS metadata files (`Thumbs.db`, `desktop.ini`, `.DS_Store`), and Python tooling caches and build output (`.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`, `*.egg-info/`, `build/`, `dist/`).
+
+### Changed
+
+- `.gitignore` now excludes `.claude/` alongside the other local agent and editor metadata folders, so tool-local settings files cannot carry a credential into a commit on a machine without a matching global ignore rule.
 
 ---
 

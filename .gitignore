@@ -28,6 +28,7 @@ TEMP_*.md
 
 # Local agent and editor metadata
 .agents/
+.claude/
 .codex/
 .openai/
 CLAUDE.md
