@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- `start.md` — a short Arabic end-to-end start guide covering the seven steps from launching Docker Desktop to reading price rows out of Hive, plus an optional local Python section, a command summary, and a troubleshooting table. It links to `docs/arabic-startup-guide.md` for the detailed daily procedure rather than repeating it.
 - `README101.md` — a full project guide that explains the project from the start to its current state: the purpose, each tool and why it was chosen, a file-by-file walkthrough of the pipeline code, a configuration reference, contribution guidelines, and a glossary.
 - `README101.ar.md` — the Arabic version of the full project guide, kept section-for-section identical to the English one, using explicit HTML anchors because Arabic headings do not generate them automatically.
 - `explain_full.md` — a standalone guide that explains the project from zero for a reader who knows Python and SQL but no Hadoop, Hive, or Airflow: an architecture diagram, the data shape at every stage, a function-by-function walkthrough of all source files, an infrastructure and configuration reference, the reasoning behind each design decision, an honest status of what works and what does not, and a glossary.
