@@ -1,6 +1,6 @@
 # Quant Pipeline
 
-Quant Pipeline is a local data engineering project for learning. It gets daily stock prices from Alpha Vantage, cleans the data with Python, stores it in Hadoop HDFS, and makes it ready for SQL queries in Hive. Airflow runs each step in the right order. The pipeline checks that every tracked stock has price data in Hive.
+Quant Pipeline is a local data engineering project for learning. It gets daily stock prices from Alpha Vantage, cleans the data with Python, stores it in Hadoop HDFS, and makes it ready for SQL queries in Hive. Airflow runs each step in the right order. The pipeline checks that every tracked stock has price data in Hive. The check requires at least one price row per tracked symbol. It does not verify coverage of every trading day.
 
 The project tracks four stocks by default: `IBM`, `GOOGL`, `TSLA`, and `NVDA`.
 
